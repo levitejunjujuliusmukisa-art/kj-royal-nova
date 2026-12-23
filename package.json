@@ -1,0 +1,21 @@
+
+{
+  "name": "kj-royal-nova",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KJ ROYAL NOVA - Intelligence Without Boundaries",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0"
+  }
+}
