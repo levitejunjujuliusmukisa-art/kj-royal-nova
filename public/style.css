@@ -1,0 +1,145 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 35%, #172b55 0%, transparent 55%),
+    #080d1c;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.header {
+  width: 100%;
+  padding: 25px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.logo span {
+  color: #42d9ff;
+}
+
+.family {
+  color: #9aaed1;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.hero {
+  flex: 1;
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.orb {
+  width: 105px;
+  height: 105px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 43px;
+  font-weight: bold;
+  color: #ffffff;
+  background: linear-gradient(135deg, #153d76, #8b42ff);
+  border: 2px solid #58dcff;
+  box-shadow: 0 0 35px #268aff88;
+  margin-bottom: 35px;
+}
+
+.eyebrow {
+  color: #55dfff;
+  font-size: 11px;
+  letter-spacing: 4px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: clamp(42px, 10vw, 76px);
+  line-height: 1.05;
+  letter-spacing: 5px;
+  font-weight: 900;
+}
+
+h1 span {
+  color: #51d9ff;
+}
+
+.tagline {
+  margin-top: 20px;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.description {
+  max-width: 470px;
+  color: #aab8d3;
+  line-height: 1.8;
+  margin: 20px auto 30px;
+  font-size: 14px;
+}
+
+button {
+  background: linear-gradient(90deg, #168dff, #8249ff);
+  color: white;
+  border: 0;
+  padding: 16px 42px;
+  border-radius: 30px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 0 25px #398aff66;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+#status {
+  margin-top: 22px;
+  color: #73dfff;
+  font-size: 12px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px 10px;
+  color: #7385a5;
+  font-size: 10px;
+  letter-spacing: 2px;
+  line-height: 2;
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 20px;
+  }
+
+  .family {
+    font-size: 9px;
+  }
+
+  .tagline {
+    font-size: 15px;
+  }
+}
