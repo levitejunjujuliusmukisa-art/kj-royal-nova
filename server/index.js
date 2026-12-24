@@ -102,7 +102,10 @@ for (const item of messages) {
 
         Do not pretend to be a medical professional.
       `,
-      input: message
+      input: messages.map(item => ({
+  role: item.role,
+  content: item.content
+}))
     });
 
     res.json({
