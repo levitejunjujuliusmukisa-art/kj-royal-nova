@@ -36,7 +36,33 @@ app.get("/api/status", (req, res) => {
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const message = req.body.message;
+   const messages = req.body.messages;
+
+if (!Array.isArray(messages) || messages.length === 0) {
+  return res.status(400).json({
+    error: "No conversation messages received."
+  });
+}
+
+if (messages.length > 30) {
+  return res.status(400).json({
+    error: "Conversation is too long."
+  });
+}
+
+for (const item of messages) {
+  if (
+    !item ||
+    !["user", "assistant"].includes(item.role) ||
+    typeof item.content !== "string" ||
+    !item.content.trim() ||
+    item.content.length > 4000
+  ) {
+    return res.status(400).json({
+      error: "Invalid conversation message."
+    });
+  }
+}
 
     if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
