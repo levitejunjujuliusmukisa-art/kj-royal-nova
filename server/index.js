@@ -5,7 +5,7 @@ import helmet from "helmet";
 import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 
 dotenv.config();
 
@@ -15,8 +15,8 @@ const PORT = process.env.PORT || 3000;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY
 });
 
 app.use(helmet());
@@ -29,7 +29,8 @@ app.get("/api/status", (req, res) => {
   res.json({
     status: "online",
     project: "KJ ROYAL NOVA",
-    message: "Intelligence Without Boundaries."
+    message: "Intelligence Without Boundaries.",
+    ai: "Gemini"
   });
 });
 
@@ -49,27 +50,36 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
-    const response = await openai.responses.create({
-      model: "gpt-6.3-astra",
-      instructions: `
-        You are NOVA, the intelligent assistant of KJ ROYAL NOVA.
-        Your tagline is Intelligence Without Boundaries.
-        Be helpful, honest, respectful and intelligent.
-        Help people communicate, learn, work and solve problems.
-        Support different languages.
-        Never claim to control devices or perform actions
-        unless an authorized tool has actually completed them.
-        Do not pretend to be a medical professional.
-      `,
-      input: message
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(503).json({
+        error: "NOVA AI is not configured yet."
+      });
+    }
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.8-flash",
+      contents: message,
+      config: {
+        systemInstruction: `
+          You are NOVA, the intelligent assistant of KJ ROYAL NOVA.
+          Your tagline is Intelligence Without Boundaries.
+
+          Be helpful, honest, respectful and intelligent.
+          Help people communicate, learn, work and solve problems.
+          Support different languages.
+          Never claim to control devices or perform actions
+          unless an authorized tool has actually completed them.
+          Do not pretend to be a medical professional.
+        `
+      }
     });
 
     res.json({
-      reply: response.output_text
+      reply: response.text || "NOVA could not generate a response. Please try again."
     });
 
   } catch (error) {
-    console.error("NOVA AI error:", error.message);
+    console.error("NOVA Gemini error:", error.message);
 
     res.status(500).json({
       error: "NOVA could not process your message. Please try again."
