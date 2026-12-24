@@ -1,4 +1,4 @@
-
+alert("NOVA CHAT SCRIPT LOADED");
 const chatForm = document.getElementById("chatForm");
 const userInput = document.getElementById("userInput");
 const messages = document.getElementById("messages");
