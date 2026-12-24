@@ -1,4 +1,4 @@
-alert("NOVA CHAT SCRIPT LOADED");
+
 const chatForm = document.getElementById("chatForm");
 const userInput = document.getElementById("userInput");
 const messages = document.getElementById("messages");
@@ -39,17 +39,19 @@ chatForm.addEventListener("submit", async (event) => {
     });
 
     const data = await response.json();
-    loading.remove();
 
     if (!response.ok) {
-      throw new Error(data.error || "AI connection failed");
+      throw new Error(data.error || `Server error ${response.status}`);
     }
 
-    addMessage(data.reply, "nova");
+    if (!data.reply) {
+      throw new Error("NOVA returned an empty response.");
+    }
+
+    loading.textContent = data.reply;
 
   } catch (error) {
-    loading.textContent =
-      "Sorry, NOVA encountered a connection problem. Please try again.";
+    loading.textContent = "NOVA error: " + error.message;
   } finally {
     button.disabled = false;
     button.textContent = "SEND";
