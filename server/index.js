@@ -64,17 +64,7 @@ for (const item of messages) {
   }
 }
 
-    if (typeof message !== "string" || !message.trim()) {
-      return res.status(400).json({
-        error: "Please enter a message."
-      });
-    }
-
-    if (message.length > 4000) {
-      return res.status(400).json({
-        error: "Your message is too long."
-      });
-    }
+    
 
     if (!process.env.OPENAI_API_KEY) {
       return res.status(503).json({
