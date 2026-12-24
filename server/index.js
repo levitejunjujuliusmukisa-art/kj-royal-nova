@@ -36,89 +36,100 @@ app.get("/api/status", (req, res) => {
 
 app.post("/api/chat", async (req, res) => {
   try {
-   const messages = req.body.messages;
+    const message = req.body.message;
 
-if (!Array.isArray(messages) || messages.length === 0) {
-  return res.status(400).json({
-    error: "No conversation messages received."
-  });
-}
-
-if (messages.length > 30) {
-  return res.status(400).json({
-    error: "Conversation is too long."
-  });
-}
-
-for (const item of messages) {
-  if (
-    !item ||
-    !["user", "assistant"].includes(item.role) ||
-    typeof item.content !== "string" ||
-    !item.content.trim() ||
-    item.content.length > 4000
-  ) {
-    return res.status(400).json({
-      error: "Invalid conversation message."
-    });
-  }
-}
-
-    
-
-    if (!process.env.OPENAI_API_KEY) {
-      return res.status(503).json({
-        error: "NOVA AI is not configured yet."
+    if (typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({
+        error: "Please enter a message."
       });
     }
-const currentDateTime = new Date().toLocaleString("en-UG", {
-  timeZone: "Africa/Kampala",
-  dateStyle: "full",
-  timeStyle: "long"
-});
-    const response = await openai.responses.create({
+
+    if (message.length > 4000) {
+      return res.status(400).json({
+        error: "Your message is too long."
+      });
+    }
+
+    // Start a live response stream
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders();
+
+    const stream = await openai.responses.create({
       model: "gpt-6-luna",
-      tools: [{ type: "web_search" }],
+      reasoning: {
+        effort: "low"
+      },
+      max_output_tokens: 1000,
+      stream: true,
       instructions: `
-        You are NOVA, the intelligent assistant
-                CURRENT DATE AND TIME:
-        ${currentDateTime}
-
-        Always use this date and time as the current
-        date in Uganda. Calculate dates accurately.
-        Never claim that an old year is the current year.
-        of KJ ROYAL NOVA.
-
+        You are NOVA, the intelligent assistant of KJ ROYAL NOVA.
         Your tagline is Intelligence Without Boundaries.
-
-        You were created by JUNJU JULIUS MUKISA.
-        You represent the KJ ROYAL FAMILY vision.
 
         Be helpful, honest, respectful and intelligent.
         Help people communicate, learn, work and solve problems.
         Support different languages.
-
+        Give clear and direct answers.
         Never claim to control devices or perform actions
         unless an authorized tool has actually completed them.
-
-        Do not pretend to be a medical professional.
+        Never pretend to be a medical professional.
       `,
-      input: messages.map(item => ({
-  role: item.role,
-  content: item.content
-}))
+      input: message
     });
 
-    res.json({
-      reply: response.output_text
-    });
+    let completed = false;
+
+    for await (const event of stream) {
+      if (event.type === "response.output_text.delta") {
+        res.write(`data: ${JSON.stringify({
+          type: "delta",
+          text: event.delta
+        })}\n\n`);
+      }
+
+      if (event.type === "response.completed") {
+        completed = true;
+        res.write(`data: ${JSON.stringify({
+          type: "done"
+        })}\n\n`);
+      }
+
+      if (
+        event.type === "response.failed" ||
+        event.type === "response.incomplete" ||
+        event.type === "error"
+      ) {
+        res.write(`data: ${JSON.stringify({
+          type: "error",
+          message: "NOVA could not complete the response."
+        })}\n\n`);
+      }
+    }
+
+    if (!completed && !res.writableEnded) {
+      res.write(`data: ${JSON.stringify({
+        type: "error",
+        message: "The response was interrupted. Please try again."
+      })}\n\n`);
+    }
+
+    res.end();
 
   } catch (error) {
-    console.error("NOVA OpenAI error:", error.message);
+    console.error("NOVA AI error:", error.message);
 
-    res.status(500).json({
-      error: "NOVA could not process your message. Please try again."
-    });
+    if (res.headersSent) {
+      res.write(`data: ${JSON.stringify({
+        type: "error",
+        message: "NOVA encountered an AI connection problem."
+      })}\n\n`);
+      res.end();
+    } else {
+      res.status(500).json({
+        error: "NOVA could not process your message."
+      });
+    }
   }
 });
 
