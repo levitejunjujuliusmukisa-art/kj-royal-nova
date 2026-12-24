@@ -71,11 +71,21 @@ for (const item of messages) {
         error: "NOVA AI is not configured yet."
       });
     }
-
+const currentDateTime = new Date().toLocaleString("en-UG", {
+  timeZone: "Africa/Kampala",
+  dateStyle: "full",
+  timeStyle: "long"
+});
     const response = await openai.responses.create({
       model: "gpt-6-luna",
       instructions: `
         You are NOVA, the intelligent assistant
+                CURRENT DATE AND TIME:
+        ${currentDateTime}
+
+        Always use this date and time as the current
+        date in Uganda. Calculate dates accurately.
+        Never claim that an old year is the current year.
         of KJ ROYAL NOVA.
 
         Your tagline is Intelligence Without Boundaries.
