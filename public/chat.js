@@ -3,10 +3,88 @@ const chatForm = document.getElementById("chatForm");
 const userInput = document.getElementById("userInput");
 const messages = document.getElementById("messages");
 
+function formatInline(element, text) {
+  const parts = text.split(/(\*\*.*?\*\*|`.*?`)/g);
+
+  parts.forEach(part => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      const strong = document.createElement("strong");
+      strong.textContent = part.slice(2, -2);
+      element.appendChild(strong);
+    } else if (part.startsWith("`") && part.endsWith("`")) {
+      const code = document.createElement("code");
+      code.textContent = part.slice(1, -1);
+      element.appendChild(code);
+    } else {
+      element.appendChild(document.createTextNode(part));
+    }
+  });
+}
+
+function renderMarkdown(container, text) {
+  const lines = text.split("\n");
+  let list = null;
+  let listType = null;
+
+  lines.forEach(line => {
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      list = null;
+      listType = null;
+      return;
+    }
+
+    const heading = trimmed.match(/^#{1,3}\s+(.+)/);
+    const bullet = trimmed.match(/^[-*]\s+(.+)/);
+    const numbered = trimmed.match(/^\d+\.\s+(.+)/);
+
+    if (heading) {
+      list = null;
+      listType = null;
+      const h = document.createElement(
+        trimmed.startsWith("### ") ? "h4" :
+        trimmed.startsWith("## ") ? "h3" : "h2"
+      );
+      formatInline(h, heading[1]);
+      container.appendChild(h);
+      return;
+    }
+
+    if (bullet || numbered) {
+      const type = bullet ? "ul" : "ol";
+
+      if (!list || listType !== type) {
+        list = document.createElement(type);
+        container.appendChild(list);
+        listType = type;
+      }
+
+      const item = document.createElement("li");
+      formatInline(item, (bullet || numbered)[1]);
+      list.appendChild(item);
+      return;
+    }
+
+    list = null;
+    listType = null;
+
+    const paragraph = document.createElement("p");
+    formatInline(paragraph, trimmed);
+    container.appendChild(paragraph);
+  });
+}
+
 function addMessage(text, sender) {
   const message = document.createElement("div");
   message.className = `message ${sender}`;
-  message.textContent = text;
+
+  if (sender === "nova") {
+    renderMarkdown(message, text);
+  } else {
+    message.textContent = text;
+  }
+
   messages.appendChild(message);
   messages.scrollTop = messages.scrollHeight;
 }
@@ -39,19 +117,17 @@ chatForm.addEventListener("submit", async (event) => {
     });
 
     const data = await response.json();
+    loading.remove();
 
     if (!response.ok) {
-      throw new Error(data.error || `Server error ${response.status}`);
+      throw new Error(data.error || "AI connection failed");
     }
 
-    if (!data.reply) {
-      throw new Error("NOVA returned an empty response.");
-    }
-
-    loading.textContent = data.reply;
+    addMessage(data.reply, "nova");
 
   } catch (error) {
-    loading.textContent = "NOVA error: " + error.message;
+    loading.textContent =
+      "Sorry, NOVA encountered a connection problem. Please try again.";
   } finally {
     button.disabled = false;
     button.textContent = "SEND";
