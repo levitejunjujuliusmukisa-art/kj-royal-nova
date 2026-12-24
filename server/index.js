@@ -78,6 +78,7 @@ const currentDateTime = new Date().toLocaleString("en-UG", {
 });
     const response = await openai.responses.create({
       model: "gpt-6-luna",
+      tools: [{ type: "web_search" }],
       instructions: `
         You are NOVA, the intelligent assistant
                 CURRENT DATE AND TIME:
