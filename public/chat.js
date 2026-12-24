@@ -3,6 +3,9 @@ const chatForm = document.getElementById("chatForm");
 const userInput = document.getElementById("userInput");
 const messages = document.getElementById("messages");
 
+// Keep the conversation in memory while this page is open.
+const conversationHistory = [];
+
 function formatInline(element, text) {
   const parts = text.split(/(\*\*.*?\*\*|`.*?`)/g);
 
@@ -42,10 +45,12 @@ function renderMarkdown(container, text) {
     if (heading) {
       list = null;
       listType = null;
+
       const h = document.createElement(
         trimmed.startsWith("### ") ? "h4" :
         trimmed.startsWith("## ") ? "h3" : "h2"
       );
+
       formatInline(h, heading[1]);
       container.appendChild(h);
       return;
@@ -98,6 +103,11 @@ chatForm.addEventListener("submit", async (event) => {
   addMessage(text, "user");
   userInput.value = "";
 
+  conversationHistory.push({
+    role: "user",
+    content: text
+  });
+
   const button = chatForm.querySelector("button");
   button.disabled = true;
   button.textContent = "THINKING...";
@@ -113,7 +123,9 @@ chatForm.addEventListener("submit", async (event) => {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ message: text })
+      body: JSON.stringify({
+        messages: conversationHistory.slice(-30)
+      })
     });
 
     const data = await response.json();
@@ -125,9 +137,26 @@ chatForm.addEventListener("submit", async (event) => {
 
     addMessage(data.reply, "nova");
 
+    conversationHistory.push({
+      role: "assistant",
+      content: data.reply
+    });
+
+    // Keep only the latest 30 messages.
+    if (conversationHistory.length > 30) {
+      conversationHistory.splice(
+        0,
+        conversationHistory.length - 30
+      );
+    }
+
   } catch (error) {
     loading.textContent =
       "Sorry, NOVA encountered a connection problem. Please try again.";
+
+    // Remove the failed message from conversation history.
+    conversationHistory.pop();
+
   } finally {
     button.disabled = false;
     button.textContent = "SEND";
