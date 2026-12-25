@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NOVA">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <title>Dashboard | KJ ROYAL NOVA</title>
+  <link rel="stylesheet" href="/dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="logo">NOVA<span>.</span></a>
+    <nav class="nav-links">
+      <a href="/chat.html">NOVA Chat</a>
+      <button type="button" id="installAppButton" class="btn-outline" hidden>Install App</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">KJ Royal Family · Dashboard</p>
+        <h1>Intelligence Without Boundaries.</h1>
+        <p id="serverStatusText" class="muted">Checking NOVA server status...</p>
+      </div>
+      <div class="actions">
+        <a href="/chat.html?new=1" class="btn-primary">New Chat</a>
+        <a href="/chat.html?mode=research&new=1" class="btn-outline">Research Mode</a>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <span class="stat-label">Saved Conversations</span>
+        <strong id="statThreads">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Total Messages</span>
+        <strong id="statMessages">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Connection</span>
+        <strong id="statNetwork">Online</strong>
+      </div>
+    </section>
+
+    <section class="history-section">
+      <div class="history-header">
+        <h2>Conversation History</h2>
+        <input id="historySearch" type="search" placeholder="Search saved chats..." />
+      </div>
+      <div id="conversationList" class="conversation-list"></div>
+    </section>
+  </main>
+
+  <footer>KJ ROYAL FAMILY · FOUNDED BY JUNJU JULIUS MUKISA</footer>
+  <script src="/dashboard.js"></script>
+  <script src="/pwa.js"></script>
+</body>
+</html>
