@@ -1,61 +1,51 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080d1c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NOVA">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>NOVA AI | KJ ROYAL NOVA</title>
   <link rel="stylesheet" href="/chat.css">
 </head>
 <body>
-
   <header>
     <a href="/" class="logo">NOVA<span>.</span></a>
-    <div class="online">● NOVA AI</div>
+    <div class="header-actions">
+      <a href="/dashboard.html" class="nav-link">Dashboard</a>
+      <button type="button" id="installAppButton" class="mini-btn" hidden>Install App</button>
+    </div>
   </header>
 
   <main>
     <section class="welcome">
       <div class="orb">N</div>
       <h1>How can I help you?</h1>
-      <p>Welcome to NOVA Intelligence.</p>
       <p class="tagline">Intelligence Without Boundaries.</p>
-    </section>
-
-    <section id="messages" class="messages">
-      <div class="message nova">
-        Hello! I'm NOVA, your intelligent assistant from KJ ROYAL NOVA. I'm here to help you learn, create, communicate, solve problems and explore new possibilities. What shall we accomplish today?
+      <div class="chat-toolbar">
+        <button type="button" id="modeAssistant" class="mode-btn active">Assistant</button>
+        <button type="button" id="modeResearch" class="mode-btn">Research</button>
+        <button type="button" id="newChatButton" class="mini-btn">New Chat</button>
       </div>
     </section>
 
-<form id="chatForm">
-  <input
-    id="userInput"
-    type="text"
-    placeholder="Message NOVA..."
-    autocomplete="off"
-    required
-  >
+    <section id="messages" class="messages"></section>
 
-  <button type="button" id="voiceButton">🎤</button>
-
-  <button type="submit">SEND</button>
-</form>
-
-<p id="voiceStatus">Tap the microphone to speak to NOVA.</p>
-<button type="button" id="testVoiceButton">
-  TEST NOVA VOICE
-</button>
-    <p class="notice">
-      NOVA AI engine connection is under development.
-    </p>
+    <form id="chatForm">
+      <input id="userInput" type="text" placeholder="Message NOVA..." autocomplete="off" required>
+      <button type="button" id="voiceButton" aria-label="Voice input">🎤</button>
+      <button type="submit">SEND</button>
+    </form>
+    <p id="voiceStatus">Tap the microphone to speak to NOVA.</p>
+    <button type="button" id="testVoiceButton">TEST NOVA VOICE</button>
   </main>
 
-  <footer>
-    KJ ROYAL FAMILY · FOUNDED BY JUNJU JULIUS MUKISA
-  </footer>
-
-  <script src="/chat.js?v=3"></script>
+  <footer>KJ ROYAL FAMILY · FOUNDED BY JUNJU JULIUS MUKISA</footer>
+  <script src="/chat.js?v=4"></script>
+  <script src="/pwa.js"></script>
 </body>
 </html>
