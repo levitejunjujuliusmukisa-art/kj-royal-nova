@@ -166,15 +166,18 @@ if (SpeechRecognition) {
   };
 
   recognition.onend = () => {
-    voiceButton.textContent = "🎤";
+  voiceButton.textContent = "🎤";
 
-    if (recognizedText) {
-      const message = recognizedText;
-      recognizedText = "";
-      voiceStatus.textContent = "Sending your voice message to NOVA...";
-      sendMessage(message);
-    }
-  };
+  if (recognizedText) {
+    const message = recognizedText;
+    recognizedText = "";
+
+    userInput.value = "";
+
+    voiceStatus.textContent = "Sending your voice message to NOVA...";
+    sendMessage(message);
+  }
+};
 
   voiceButton.addEventListener("click", () => {
     try {
