@@ -1,6 +1,12 @@
+
 const chatForm = document.getElementById("chatForm");
 const userInput = document.getElementById("userInput");
 const messages = document.getElementById("messages");
+const voiceButton = document.getElementById("voiceButton");
+const voiceStatus = document.getElementById("voiceStatus");
+
+let recognition;
+let recognizedText = "";
 
 function addMessage(text, sender) {
   const message = document.createElement("div");
@@ -11,17 +17,44 @@ function addMessage(text, sender) {
   return message;
 }
 
-chatForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+// Make NOVA speak its answers
+function speakText(text) {
+  if (!("speechSynthesis" in window)) {
+    voiceStatus.textContent = "Spoken responses are not supported by this browser.";
+    return;
+  }
 
-  const text = userInput.value.trim();
-  if (!text) return;
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-US";
+  speech.rate = 1;
+  speech.pitch = 1;
+
+  speech.onstart = () => {
+    voiceStatus.textContent = "NOVA is speaking...";
+  };
+
+  speech.onend = () => {
+    voiceStatus.textContent = "Tap the microphone to speak again.";
+  };
+
+  speech.onerror = () => {
+    voiceStatus.textContent = "NOVA could not play the spoken response.";
+  };
+
+  window.speechSynthesis.speak(speech);
+}
+
+// Send a message to NOVA
+async function sendMessage(text) {
+  if (!text.trim()) return;
 
   addMessage(text, "user");
-  userInput.value = "";
 
-  const button = chatForm.querySelector("button");
+  const button = chatForm.querySelector('button[type="submit"]');
   button.disabled = true;
+  voiceButton.disabled = true;
   button.textContent = "THINKING...";
 
   const replyBox = addMessage("", "nova");
@@ -41,7 +74,6 @@ chatForm.addEventListener("submit", async (event) => {
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-
     let buffer = "";
 
     while (true) {
@@ -56,7 +88,7 @@ chatForm.addEventListener("submit", async (event) => {
       for (const event of events) {
         const line = event
           .split("\n")
-          .find((item) => item.startsWith("data: "));
+          .find(item => item.startsWith("data: "));
 
         if (!line) continue;
 
@@ -73,19 +105,88 @@ chatForm.addEventListener("submit", async (event) => {
       }
     }
 
-    if (!replyBox.textContent.trim()) {
+    if (replyBox.textContent.trim()) {
+      speakText(replyBox.textContent);
+    } else {
       replyBox.textContent = "NOVA did not return a response. Please try again.";
     }
 
   } catch (error) {
     replyBox.textContent =
       "Sorry, NOVA encountered a connection problem. Please try again.";
-
     console.error(error);
 
   } finally {
     button.disabled = false;
+    voiceButton.disabled = false;
     button.textContent = "SEND";
     userInput.focus();
   }
+}
+
+// Typed messages
+chatForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const text = userInput.value.trim();
+  if (!text) return;
+
+  userInput.value = "";
+  sendMessage(text);
 });
+
+// Microphone and speech recognition
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    recognizedText = "";
+    voiceButton.textContent = "🔴";
+    voiceStatus.textContent = "NOVA is listening. Speak now...";
+  };
+
+  recognition.onresult = event => {
+    recognizedText = event.results[0][0].transcript.trim();
+    userInput.value = recognizedText;
+  };
+
+  recognition.onerror = event => {
+    voiceStatus.textContent =
+      event.error === "not-allowed"
+        ? "Microphone permission was denied. Allow microphone access."
+        : "Voice recognition problem. Please try again.";
+
+    console.error("Voice error:", event.error);
+  };
+
+  recognition.onend = () => {
+    voiceButton.textContent = "🎤";
+
+    if (recognizedText) {
+      const message = recognizedText;
+      recognizedText = "";
+      voiceStatus.textContent = "Sending your voice message to NOVA...";
+      sendMessage(message);
+    }
+  };
+
+  voiceButton.addEventListener("click", () => {
+    try {
+      recognition.start();
+    } catch (error) {
+      voiceStatus.textContent =
+        "Please wait a moment and try the microphone again.";
+    }
+  });
+
+} else {
+  voiceButton.disabled = true;
+  voiceStatus.textContent =
+    "Voice recognition is not supported in this browser. Try Chrome.";
+}
