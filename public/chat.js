@@ -193,3 +193,38 @@ if (SpeechRecognition) {
   voiceStatus.textContent =
     "Voice recognition is not supported in this browser. Try Chrome.";
 }
+// Independent NOVA voice test
+const testVoiceButton = document.getElementById("testVoiceButton");
+
+if (testVoiceButton) {
+  testVoiceButton.addEventListener("click", () => {
+    if (!("speechSynthesis" in window)) {
+      voiceStatus.textContent = "Speech is not supported on this browser.";
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(
+      "Hello! I am NOVA, your intelligent assistant. Welcome to KJ Royal Nova. Intelligence Without Boundaries."
+    );
+
+    speech.lang = "en-US";
+    speech.rate = 0.9;
+    speech.pitch = 1;
+
+    speech.onstart = () => {
+      voiceStatus.textContent = "NOVA is speaking...";
+    };
+
+    speech.onend = () => {
+      voiceStatus.textContent = "NOVA voice test completed.";
+    };
+
+    speech.onerror = (event) => {
+      voiceStatus.textContent = "Voice test failed: " + event.error;
+    };
+
+    window.speechSynthesis.speak(speech);
+  });
+}
